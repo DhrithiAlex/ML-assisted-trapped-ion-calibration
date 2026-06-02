@@ -1,0 +1,18 @@
+[project]
+name = "ti-calib"
+version = "0.1.0"
+description = "ML-Assisted Trapped Ion Pulse Calibration Framework"
+authors = [{ name = "Your Name", email = "you@email.com" }]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "qiskit>=1.0",
+    "qiskit-dynamics>=0.5",
+    "matplotlib",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+rl = ["stable-baselines3", "gymnasium"]
+dev = ["pytest", "black", "ruff", "mypy"]
