@@ -1,26 +1,7 @@
-# ML-Assisted Trapped Ion Pulse Calibration
+# Trapped-ion pulse calibration
 
-**Automated calibration framework for trapped-ion quantum gates to compensate for laser intensity drifts using optimization and reinforcement learning.**
+Two-level **synthetic** rotating-frame Rabi model and numerical amplitude calibration. The tested solver is SciPy, not a hardware model or verified Qiskit Dynamics solver. The optional Gymnasium/PPO example is a research prototype; its trained performance has not been validated. No lab data.
 
-## Objective
-Develop a robust, extensible framework for real-time calibration of trapped-ion Rabi pulses in the presence of hardware drifts (laser intensity, detuning, etc.).
+With z=P0-P1 and H=(Omega X+Delta Z)/2 (hbar=1), on resonance without decay P1(t)=sin²(Omega t/2). Omega is amplitude times a positive drift factor, not optical intensity itself. The pulse is applied only for its duration; if t_final is longer the drive is off afterward. The phenomenological decay rate gamma drives z toward +1 and x,y toward zero (equivalent to relaxation gamma and pure-dephasing gamma/2). The optimizer maximizes excited population for a pi-duration pulse; this is state-transfer probability, not average gate fidelity. Pulse-area periodicity admits multiple optima.
 
-## Key Features
-- High-fidelity simulation using **Qiskit Dynamics**
-- Gradient-free optimization (Nelder-Mead, COBYLA, etc.)
-- Extensible **Deep Reinforcement Learning** environment (Gymnasium)
-- Modular design for easy integration of new error models and control techniques
-
-## Technologies
-- **Python 3.9+**
-- Qiskit & Qiskit Dynamics
-- SciPy, NumPy
-- Stable-Baselines3 (for DRL)
-- Gymnasium
-
-## Installation
-
-```bash
-git clone https://github.com/yourusername/ml-assisted-trapped-ion-calibration.git
-cd ml-assisted-trapped-ion-calibration
-pip install -e .[dev,rl]
+Install `python -m pip install -e .`; run `python examples/basic_usage.py` and `python -m unittest discover -s tests -v`. Optional RL: `python -m pip install -e '.[rl]'`. Drift is hidden from the policy observation; training and testing the agent requires the optional stack. No claim of calibrated hardware performance.

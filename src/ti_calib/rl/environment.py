@@ -43,10 +43,10 @@ class TrappedIonCalibrationEnv(gym.Env):
         )
         
         # Observation: 
-        # [current_amplitude, estimated_drift, previous_p1, step_count_normalized]
+        # [current_amplitude, previous_p1, step_count_normalized]
         self.observation_space = spaces.Box(
-            low=np.array([0.0, 0.5, 0.0, 0.0]),
-            high=np.array([3.0, 1.5, 1.0, 1.0]),
+            low=np.array([0.0, 0.0, 0.0]),
+            high=np.array([3.0, 1.0, 1.0]),
             dtype=np.float32
         )
         
@@ -54,13 +54,13 @@ class TrappedIonCalibrationEnv(gym.Env):
         self.current_amplitude = 1.0
         self.previous_p1 = 0.0
         self.steps = 0
-        self.reset()
+        # reset is called by the caller/Gymnasium before the first episode
     
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None) -> Tuple[np.ndarray, Dict]:
         """Reset environment with new random drift."""
         super().reset(seed=seed)
         
-        self.current_drift = np.random.uniform(self.drift_range[0], self.drift_range[1])
+        self.current_drift = self.np_random.uniform(self.drift_range[0], self.drift_range[1])
         self.current_amplitude = 1.0  # Start with nominal amplitude
         self.previous_p1 = 0.0
         self.steps = 0
@@ -83,7 +83,7 @@ class TrappedIonCalibrationEnv(gym.Env):
             duration=np.pi
         )
         
-        self.previous_p1 = result['final_p1']
+        self.previous_p1 = result["final_p1"] if isinstance(result, dict) else result[0]
         
         # Compute reward
         fidelity_error = 1.0 - self.previous_p1
@@ -114,7 +114,6 @@ class TrappedIonCalibrationEnv(gym.Env):
         """Return current observation vector."""
         return np.array([
             self.current_amplitude,
-            self.current_drift,           # Agent shouldn't see true drift, but for training we can include
             self.previous_p1,
             self.steps / self.max_steps   # normalized progress
         ], dtype=np.float32)

@@ -8,10 +8,11 @@ def loss_function(params: np.ndarray,
                  drift_factor: float,
                  target: str = "pi") -> float:
     """Loss for calibration."""
-    amplitude = params[0]
+    amplitude = float(params[0])
     
     if target == "pi":
-        p1, _, _ = simulator.simulate_rabi(amplitude, drift_factor, duration=np.pi)
+        out = simulator.simulate_rabi(amplitude, drift_factor, duration=np.pi)
+        p1 = out["final_p1"] if isinstance(out, dict) else out[0]
         return (1.0 - p1) ** 2
     else:
         raise ValueError("Unknown target")
@@ -32,7 +33,8 @@ def calibrate_pulse(simulator: RabiSimulator,
     )
     
     optimal_amp = result.x[0]
-    final_p1, _, _ = simulator.simulate_rabi(optimal_amp, drift_factor)
+    out = simulator.simulate_rabi(optimal_amp, drift_factor, duration=np.pi)
+    final_p1 = out["final_p1"] if isinstance(out, dict) else out[0]
     
     return {
         'optimal_amplitude': optimal_amp,
