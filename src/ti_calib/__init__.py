@@ -1,5 +1,10 @@
-from .simulation import TrappedIonRabiSimulator
+from .simulation import RabiSimulator, TrappedIonRabiSimulator
 from .calibration import calibrate_pulse
-from .rl.environment import TrappedIonCalibrationEnv
 
-__all__ = ["TrappedIonRabiSimulator", "calibrate_pulse", "TrappedIonCalibrationEnv"]
+# Optional gymnasium dependency is imported only when the environment is requested.
+def __getattr__(name):
+    if name=="TrappedIonCalibrationEnv":
+        from .rl.environment import TrappedIonCalibrationEnv
+        return TrappedIonCalibrationEnv
+    raise AttributeError(name)
+__all__=["RabiSimulator","TrappedIonRabiSimulator","calibrate_pulse"]
